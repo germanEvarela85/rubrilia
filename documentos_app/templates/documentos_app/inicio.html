@@ -1,0 +1,462 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>RUBRILIA | Mis documentos</title>
+
+    <link rel="stylesheet"
+          href="{% static 'documentos_app/inicio.css' %}">
+</head>
+
+<body>
+
+    <!-- ENCABEZADO -->
+
+    <header class="encabezado-principal">
+
+        <div class="encabezado-contenido">
+
+            <div class="identidad">
+
+                <a class="marca"
+                   href="{% url 'documentos_app:inicio' %}"
+                   aria-label="RUBRILIA - Inicio">
+
+                    <span>RUBRIL</span><span class="marca-ia">IA</span>
+
+                </a>
+
+                <p>INTELIGENCIA DOCUMENTAL</p>
+
+            </div>
+
+            <div class="sesion">
+
+                <div class="usuario-actual">
+                    <span>Sesión iniciada como</span>
+                    <strong>{{ request.user.username }}</strong>
+                </div>
+
+                <form method="POST"
+                      action="{% url 'logout' %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="boton-salir">
+                        Cerrar sesión
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <main class="contenido-principal">
+
+        <!-- PRESENTACIÓN -->
+
+        <section class="presentacion">
+
+            <div class="presentacion-texto">
+
+                <span class="etiqueta-superior">
+                    TU ESPACIO DE TRABAJO
+                </span>
+
+                <h1>Mis documentos</h1>
+
+                <p>
+                    Administrá tus archivos PDF, encontrá información
+                    y obtené respuestas con inteligencia artificial.
+                </p>
+
+            </div>
+
+            <div class="acciones-principales">
+
+                <a
+                    href="{% url 'documentos_app:subir_documento' %}"
+                    class="boton-principal"
+                >
+                    + Subir nuevo documento
+                </a>
+
+                <a
+                    href="{% url 'documentos_app:consultar_varios_documentos' %}"
+                    class="boton-secundario"
+                >
+                    Consultar varios documentos con IA
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- MENSAJES DEL SISTEMA -->
+
+        {% if messages %}
+
+            <div class="mensajes-sistema"
+                 aria-live="polite">
+
+                {% for message in messages %}
+
+                    <div class="mensaje-sistema">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- BIBLIOTECA -->
+
+        <section class="seccion-biblioteca"
+                 aria-labelledby="titulo-biblioteca">
+
+            <div class="cabecera-biblioteca">
+
+                <div>
+
+                    <h2 id="titulo-biblioteca">
+                        Documentos disponibles
+                    </h2>
+
+                    <p>
+                        {{ documentos|length }}
+                        archivo{{ documentos|length|pluralize }}
+                        en tu biblioteca
+                    </p>
+
+                </div>
+
+                <span class="etiqueta-pdf">
+                    BIBLIOTECA PDF
+                </span>
+
+            </div>
+
+
+            {% if documentos %}
+
+                <div class="grilla-documentos">
+
+                    {% for documento in documentos %}
+
+                        <article
+                            class="tarjeta-documento"
+                            data-estado="{{ documento.estado }}"
+                        >
+
+                            <!-- ENCABEZADO DE TARJETA -->
+
+                            <div class="tarjeta-superior">
+
+                                <div class="icono-pdf"
+                                     aria-hidden="true">
+                                    PDF
+                                </div>
+
+                                <div class="documento-identidad">
+
+                                    <h3>
+                                        {{ documento.nombre }}
+                                    </h3>
+
+                                    {% if documento.propietario_id == request.user.id %}
+
+                                        <p class="documento-propietario">
+                                            Documento propio
+                                        </p>
+
+                                    {% else %}
+
+                                        <p class="documento-propietario">
+                                            Compartido por:
+                                            <strong>
+                                                {{ documento.propietario.username|default:"Usuario no disponible" }}
+                                            </strong>
+                                        </p>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- ESTADO -->
+
+                            <div class="zona-estado">
+
+                                <span
+                                    class="insignia-estado estado-{{ documento.estado }}"
+                                >
+                                    <span class="punto-estado"
+                                          aria-hidden="true"></span>
+
+                                    {{ documento.get_estado_display }}
+                                </span>
+
+                            </div>
+
+
+                            <!-- DATOS -->
+
+                            <div class="datos-documento">
+
+                                <div class="dato-documento">
+
+                                    <span class="dato-etiqueta">
+                                        Fecha de subida
+                                    </span>
+
+                                    <strong>
+                                        {{ documento.fecha_subida|date:"d/m/Y H:i" }}
+                                    </strong>
+
+                                </div>
+
+                                {% if documento.duracion_procesamiento %}
+
+                                    <div class="dato-documento">
+
+                                        <span class="dato-etiqueta">
+                                            Tiempo de procesamiento
+                                        </span>
+
+                                        <strong>
+                                            {{ documento.duracion_procesamiento }}
+                                        </strong>
+
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <!-- ACCIONES -->
+
+                            <div class="acciones-documento">
+
+                                <a
+                                    href="{% url 'documentos_app:ver_documento' documento.id %}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="accion accion-ver"
+                                >
+                                    Ver PDF
+                                </a>
+
+
+                                {% if documento.procesado %}
+
+                                    <a
+                                        href="{% url 'documentos_app:chat_documento' documento.id %}"
+                                        class="accion accion-destacada"
+                                    >
+                                        Consultar con IA
+                                    </a>
+
+                                {% elif documento.estado == "en_cola" %}
+
+                                    <p class="mensaje-procesamiento">
+                                        Esperando turno de procesamiento
+                                    </p>
+
+                                {% elif documento.estado == "procesando" %}
+
+                                    <p class="mensaje-procesamiento">
+                                        Procesamiento en curso
+                                    </p>
+
+                                {% elif documento.propietario_id == request.user.id %}
+
+                                    <form
+                                        method="POST"
+                                        action="{% url 'documentos_app:procesar_documento' documento.id %}"
+                                        class="formulario-accion"
+                                    >
+
+                                        {% csrf_token %}
+
+                                        <button
+                                            type="submit"
+                                            class="accion accion-destacada"
+                                        >
+
+                                            {% if documento.estado == "error" %}
+                                                Reintentar procesamiento
+                                            {% else %}
+                                                Procesar documento
+                                            {% endif %}
+
+                                        </button>
+
+                                    </form>
+
+                                {% else %}
+
+                                    {% if documento.estado == "error" %}
+
+                                        <p class="mensaje-procesamiento mensaje-error">
+                                            Error de procesamiento.
+                                            El propietario debe reintentarlo.
+                                        </p>
+
+                                    {% else %}
+
+                                        <p class="mensaje-procesamiento">
+                                            Pendiente de procesamiento
+                                            por el propietario.
+                                        </p>
+
+                                    {% endif %}
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <!-- ADMINISTRACIÓN -->
+
+                            <div class="administracion-documento">
+
+                                {% if documento.propietario_id == request.user.id %}
+
+                                    <a
+                                        href="{% url 'documentos_app:compartir_documento' documento.id %}"
+                                        class="accion-administracion"
+                                    >
+                                        Compartir
+                                    </a>
+
+                                    <form
+                                        method="POST"
+                                        action="{% url 'documentos_app:eliminar_documento' documento.id %}"
+                                        onsubmit="return confirm('¿Seguro que querés eliminar este documento? También se borrarán sus fragmentos y conversaciones. Esta acción no se puede deshacer.');"
+                                    >
+
+                                        {% csrf_token %}
+
+                                        <button
+                                            type="submit"
+                                            class="accion-administracion accion-peligrosa"
+                                        >
+                                            Eliminar
+                                        </button>
+
+                                    </form>
+
+                                {% else %}
+
+                                    <form
+                                        method="POST"
+                                        action="{% url 'documentos_app:quitar_de_mi_biblioteca' documento.id %}"
+                                        onsubmit="return confirm('¿Querés quitar este documento compartido de tu biblioteca? Perderás el acceso, pero el archivo original no se eliminará.');"
+                                    >
+
+                                        {% csrf_token %}
+
+                                        <button
+                                            type="submit"
+                                            class="accion-administracion accion-peligrosa"
+                                        >
+                                            Quitar de mi biblioteca
+                                        </button>
+
+                                    </form>
+
+                                {% endif %}
+
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <!-- BIBLIOTECA VACÍA -->
+
+                <div class="biblioteca-vacia">
+
+                    <div class="icono-vacio" aria-hidden="true">
+                        PDF
+                    </div>
+
+                    <h3>Tu biblioteca está vacía</h3>
+
+                    <p>
+                        Subí tu primer documento PDF para comenzar
+                        a analizarlo con RUBRILIA.
+                    </p>
+
+                    <a
+                        href="{% url 'documentos_app:subir_documento' %}"
+                        class="boton-principal"
+                    >
+                        Subir mi primer PDF
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+
+    <!-- PIE DE PÁGINA -->
+
+    <footer class="pie-pagina">
+
+        <p>
+            RUBRILIA · Inteligencia documental · 2026
+        </p>
+
+    </footer>
+
+
+    <!-- ACTUALIZACIÓN AUTOMÁTICA DE ESTADOS -->
+
+    <script>
+
+        const documentosEnProceso = document.querySelector(
+            '.tarjeta-documento[data-estado="en_cola"], ' +
+            '.tarjeta-documento[data-estado="procesando"]'
+        );
+
+        if (documentosEnProceso) {
+
+            setTimeout(function () {
+                window.location.reload();
+            }, 10000);
+
+        }
+
+    </script>
+
+</body>
+
+</html>

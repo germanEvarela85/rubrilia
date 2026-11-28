@@ -1,0 +1,279 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Compartir PDF | RUBRILIA</title>
+
+    <link rel="stylesheet"
+          href="{% static 'documentos_app/formularios.css' %}">
+</head>
+
+<body>
+
+    <header class="encabezado-principal">
+        <div class="encabezado-contenido">
+
+            <div class="identidad">
+
+                <a href="{% url 'documentos_app:inicio' %}"
+                   class="marca"
+                   aria-label="RUBRILIA - Inicio">
+                    <span>RUBRIL</span><span class="marca-ia">IA</span>
+                </a>
+
+                <p>INTELIGENCIA DOCUMENTAL</p>
+            </div>
+
+            <a href="{% url 'documentos_app:inicio' %}"
+               class="enlace-cabecera">
+                Mi biblioteca
+            </a>
+
+        </div>
+    </header>
+
+
+    <main class="pagina-formulario">
+
+        <nav class="navegacion">
+            <a href="{% url 'documentos_app:inicio' %}">
+                ← Volver a mis documentos
+            </a>
+        </nav>
+
+
+        <div class="presentacion-formulario">
+
+            <span class="etiqueta-seccion">
+                ADMINISTRACIÓN DE ACCESOS
+            </span>
+
+            <h1>Compartir documento</h1>
+
+            <p>
+                Elegí quién puede consultar este PDF.
+                Podés quitar el acceso cuando quieras.
+            </p>
+
+        </div>
+
+
+        <div class="documento-actual">
+
+            <div class="icono-panel"
+                 aria-hidden="true">
+                PDF
+            </div>
+
+            <div>
+                <span class="texto-secundario">
+                    DOCUMENTO SELECCIONADO
+                </span>
+
+                <h2>{{ documento.nombre }}</h2>
+            </div>
+
+        </div>
+
+
+        {% if messages %}
+
+            <div class="mensajes-sistema"
+                 aria-live="polite">
+
+                {% for message in messages %}
+
+                    <p class="mensaje-sistema">
+                        {{ message }}
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- AGREGAR USUARIO -->
+
+        <section class="panel-formulario"
+                 aria-labelledby="titulo-compartir">
+
+            <div class="panel-encabezado">
+
+                <div>
+                    <h2 id="titulo-compartir">
+                        Agregar usuario
+                    </h2>
+
+                    <p>
+                        Seleccioná un usuario registrado
+                        para darle acceso de lectura.
+                    </p>
+                </div>
+
+                <span class="insignia-permiso">
+                    LECTURA
+                </span>
+
+            </div>
+
+
+            <form method="POST"
+                  id="formulario-compartir">
+
+                {% csrf_token %}
+
+                {{ formulario.as_p }}
+
+                <div class="acciones-formulario">
+
+                    <button type="submit"
+                            class="boton-principal"
+                            id="boton-compartir">
+                        Compartir documento
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- USUARIOS AUTORIZADOS -->
+
+        <section class="panel-formulario panel-accesos"
+                 aria-labelledby="titulo-accesos">
+
+            <div class="panel-encabezado">
+
+                <div>
+                    <h2 id="titulo-accesos">
+                        Usuarios con acceso
+                    </h2>
+
+                    <p>
+                        Personas que pueden consultar
+                        este documento desde su biblioteca.
+                    </p>
+                </div>
+
+                <span class="contador-usuarios">
+                    {{ usuarios_compartidos|length }}
+                </span>
+
+            </div>
+
+
+            {% if usuarios_compartidos %}
+
+                <div class="lista-usuarios">
+
+                    {% for usuario in usuarios_compartidos %}
+
+                        <article class="tarjeta-usuario">
+
+                            <div class="usuario-identidad">
+
+                                <div class="avatar-usuario"
+                                     aria-hidden="true">
+                                    {{ usuario.username|first|upper }}
+                                </div>
+
+                                <div>
+                                    <h3>{{ usuario.username }}</h3>
+
+                                    <span class="etiqueta-lectura">
+                                        Acceso de lectura
+                                    </span>
+                                </div>
+
+                            </div>
+
+
+                            <form
+                                method="POST"
+                                action="{% url 'documentos_app:quitar_acceso_documento' documento.id usuario.id %}"
+                                onsubmit="return confirm('¿Seguro que querés quitarle el acceso a este usuario?');"
+                            >
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="boton-quitar">
+                                    Quitar acceso
+                                </button>
+
+                            </form>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="estado-vacio">
+
+                    <h3>Sin usuarios compartidos</h3>
+
+                    <p>
+                        Este documento todavía no está
+                        compartido con nadie.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <nav class="navegacion-inferior">
+
+            <a href="{% url 'documentos_app:inicio' %}"
+               class="boton-secundario">
+                ← Volver a mi biblioteca
+            </a>
+
+        </nav>
+
+    </main>
+
+
+    <footer class="pie-pagina">
+        <p>RUBRILIA · Inteligencia documental · 2026</p>
+    </footer>
+
+
+    <script>
+        const formulario = document.getElementById(
+            "formulario-compartir"
+        );
+
+        formulario.addEventListener("submit", function () {
+
+            if (!formulario.checkValidity()) {
+                return;
+            }
+
+            const boton = document.getElementById(
+                "boton-compartir"
+            );
+
+            boton.disabled = true;
+            boton.textContent = "Compartiendo...";
+
+        });
+    </script>
+
+</body>
+</html>

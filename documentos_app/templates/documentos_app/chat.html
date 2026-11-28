@@ -1,0 +1,640 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Consultar documento | RUBRILIA</title>
+
+    <link rel="stylesheet"
+          href="{% static 'documentos_app/chat_layout.css' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'documentos_app/chat_interactivo.css' %}">
+</head>
+
+<body>
+
+    <!-- MARCA -->
+
+    <header class="encabezado-principal">
+
+        <h1 class="marca-rubrilia">
+            <span>RUBRIL</span><span class="marca-ia">IA</span>
+        </h1>
+
+        <p>INTELIGENCIA DOCUMENTAL</p>
+
+    </header>
+
+
+    <main class="pagina-chat">
+
+        <!-- NAVEGACIÓN -->
+
+        <nav class="navegacion-chat">
+
+            <a href="{% url 'documentos_app:inicio' %}">
+                ← Volver a mis documentos
+            </a>
+
+        </nav>
+
+
+        <!-- DOCUMENTO ACTUAL -->
+
+        <section class="informacion-documento">
+
+            <h2>Consultá tu documento</h2>
+
+            <p>
+                <strong>Documento:</strong>
+                {{ documento.nombre }}
+            </p>
+
+            <p>
+                <a
+                    href="{% url 'documentos_app:ver_documento' documento.id %}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    Ver PDF original ↗
+                </a>
+            </p>
+
+        </section>
+
+
+        <div class="contenedor-chat">
+
+            <!-- PANEL IZQUIERDO -->
+
+            <section
+                class="panel-preguntas"
+                aria-labelledby="titulo-preguntas"
+            >
+
+                <h3 id="titulo-preguntas">
+                    Nueva consulta
+                </h3>
+
+                <p class="descripcion-panel">
+                    Preguntale a RUBRILIA lo que necesites
+                    saber sobre este documento.
+                </p>
+
+                {% if documento.procesado %}
+
+                    <form
+                        method="POST"
+                        id="formulario-chat"
+                    >
+
+                        {% csrf_token %}
+
+                        <label for="campo-pregunta">
+                            Tu pregunta
+                        </label>
+
+                        <p>
+                            <textarea
+                                id="campo-pregunta"
+                                name="pregunta"
+                                rows="5"
+                                maxlength="1000"
+                                placeholder="¿Qué necesitás saber de este PDF?"
+                                required
+                            >{% if error_chat %}{{ pregunta }}{% endif %}</textarea>
+                        </p>
+
+                        <button
+                            type="submit"
+                            id="boton-preguntar"
+                        >
+                            Preguntar a la IA
+                        </button>
+
+                    </form>
+
+                    <p
+                        id="mensaje-espera"
+                        role="status"
+                        aria-live="polite"
+                        hidden
+                    >
+                        RUBRILIA está analizando el documento.
+                        Esto puede demorar...
+                    </p>
+
+                {% else %}
+
+                    <p>
+                        Este documento todavía no fue procesado.
+                    </p>
+
+                {% endif %}
+
+
+                {% if error_chat %}
+
+                    <p
+                        class="mensaje-error"
+                        role="alert"
+                    >
+                        <strong>Error:</strong>
+                        {{ error_chat }}
+                    </p>
+
+                {% endif %}
+
+            </section>
+
+
+            <!-- PANEL DERECHO -->
+
+            <section
+                class="panel-historial"
+                aria-labelledby="titulo-historial"
+            >
+
+                <div class="cabecera-historial">
+
+                    <div>
+
+                        <h3 id="titulo-historial">
+                            Tus conversaciones
+                        </h3>
+
+                        <p class="descripcion-panel">
+                            Seleccioná una pregunta para ver
+                            sus respuestas y fuentes.
+                        </p>
+
+                    </div>
+
+                    <span class="contador-historial">
+                        {{ historial|length }} consultas
+                    </span>
+
+                </div>
+
+
+                <!-- BUSCADOR DEL HISTORIAL -->
+
+                <label
+                    for="buscar-historial"
+                    class="etiqueta-buscador"
+                    hidden
+                >
+                    Buscar en el historial
+                </label>
+
+                <input
+                    type="search"
+                    id="buscar-historial"
+                    class="buscar-historial"
+                    placeholder="Buscar una pregunta..."
+                    aria-label="Buscar una pregunta"
+                    hidden
+                >
+
+
+                <!-- LISTA AGRUPADA GENERADA POR JAVASCRIPT -->
+
+                <div
+                    id="historial-agrupado"
+                    class="lista-conversaciones"
+                    hidden
+                ></div>
+
+
+                <!-- HISTORIAL ORIGINAL:
+                     SE CONSERVA COMO RESPALDO.
+                     SIN JAVASCRIPT FUNCIONA CON DETAILS. -->
+
+                <div
+                    id="historial-original"
+                    class="lista-conversaciones"
+                >
+
+                    {% if historial %}
+
+                        {% for consulta in historial %}
+
+                            <details
+                                class="conversacion historial-registro"
+                                data-pregunta="{{ consulta.pregunta }}"
+                                data-fecha="{{ consulta.fecha|date:'d/m/Y H:i' }}"
+                                data-orden="{{ consulta.fecha|date:'U' }}"
+                            >
+
+                                <summary>
+
+                                    <span class="pregunta-resumen">
+                                        {{ consulta.pregunta }}
+                                    </span>
+
+                                    <small>
+                                        {{ consulta.fecha|date:"d/m/Y H:i" }}
+                                    </small>
+
+                                </summary>
+
+
+                                <div class="detalle-consulta">
+
+                                    <p class="fecha-conversacion">
+                                        <strong>Consulta del:</strong>
+                                        {{ consulta.fecha|date:"d/m/Y H:i" }}
+                                    </p>
+
+                                    <section class="bloque-respuesta">
+
+                                        <h4>Respuesta de RUBRILIA</h4>
+
+                                        <p>
+                                            {{ consulta.respuesta|linebreaksbr }}
+                                        </p>
+
+                                    </section>
+
+
+                                    {% if consulta.fuentes %}
+
+                                        <section class="bloque-fuentes">
+
+                                            <h4>Fuentes consultadas</h4>
+
+                                            <ul>
+
+                                                {% for fuente in consulta.fuentes %}
+
+                                                    <li>
+                                                        Página {{ fuente.pagina }}
+                                                        del documento.
+                                                    </li>
+
+                                                {% endfor %}
+
+                                            </ul>
+
+                                        </section>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </details>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <p class="historial-vacio">
+                            Todavía no hay preguntas guardadas
+                            sobre este documento.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+
+    <!-- VENTANA DE RESPUESTAS -->
+
+    <dialog
+        id="dialogo-historial"
+        class="dialogo-historial"
+        aria-labelledby="dialogo-pregunta"
+    >
+
+        <div class="contenido-dialogo">
+
+            <div class="cabecera-dialogo">
+
+                <div>
+
+                    <p class="etiqueta-dialogo">
+                        HISTORIAL DE RUBRILIA
+                    </p>
+
+                    <h2 id="dialogo-pregunta"></h2>
+
+                    <p id="dialogo-cantidad"></p>
+
+                </div>
+
+                <button
+                    type="button"
+                    id="cerrar-dialogo"
+                    class="cerrar-dialogo"
+                    aria-label="Cerrar ventana"
+                >
+                    ×
+                </button>
+
+            </div>
+
+            <div
+                id="dialogo-respuestas"
+                class="dialogo-respuestas"
+            ></div>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- PIE -->
+
+    <footer class="pie-pagina">
+        <p>RUBRILIA · Inteligencia documental · 2026</p>
+    </footer>
+
+
+    <script>
+
+        // FORMULARIO ORIGINAL
+
+        const formulario = document.getElementById(
+            "formulario-chat"
+        );
+
+        if (formulario) {
+
+            formulario.addEventListener("submit", function () {
+
+                const boton = document.getElementById(
+                    "boton-preguntar"
+                );
+
+                const mensaje = document.getElementById(
+                    "mensaje-espera"
+                );
+
+                boton.disabled = true;
+                boton.textContent = "Consultando...";
+
+                mensaje.hidden = false;
+
+            });
+
+        }
+
+
+        // HISTORIAL INTERACTIVO
+
+        const origen = document.getElementById(
+            "historial-original"
+        );
+
+        const listaAgrupada = document.getElementById(
+            "historial-agrupado"
+        );
+
+        const dialogo = document.getElementById(
+            "dialogo-historial"
+        );
+
+        const cerrarDialogo = document.getElementById(
+            "cerrar-dialogo"
+        );
+
+        const buscarHistorial = document.getElementById(
+            "buscar-historial"
+        );
+
+        const etiquetaBuscador = document.querySelector(
+            ".etiqueta-buscador"
+        );
+
+        const registros = Array.from(
+            origen.querySelectorAll(".historial-registro")
+        );
+
+        // Solo activar la interfaz agrupada si el
+        // navegador admite ventanas dialog.
+
+        if (
+            registros.length > 0 &&
+            typeof dialogo.showModal === "function"
+        ) {
+
+            // Primero ordenar las consultas más recientes.
+
+            registros.sort(function (a, b) {
+
+                return Number(b.dataset.orden)
+                    - Number(a.dataset.orden);
+
+            });
+
+
+            // Agrupar preguntas iguales sin borrar respuestas.
+
+            const grupos = new Map();
+
+            registros.forEach(function (registro) {
+
+                const pregunta = registro.dataset.pregunta || "";
+
+                const clave = pregunta
+                    .normalize("NFKC")
+                    .trim()
+                    .replace(/\s+/g, " ")
+                    .toLocaleLowerCase("es");
+
+                if (!grupos.has(clave)) {
+
+                    grupos.set(clave, {
+                        pregunta: pregunta,
+                        registros: []
+                    });
+
+                }
+
+                grupos.get(clave).registros.push(
+                    registro
+                );
+
+            });
+
+
+            // Abrir una pregunta en la ventana.
+
+            function abrirConversacion(grupo) {
+
+                const titulo = document.getElementById(
+                    "dialogo-pregunta"
+                );
+
+                const cantidad = document.getElementById(
+                    "dialogo-cantidad"
+                );
+
+                const respuestas = document.getElementById(
+                    "dialogo-respuestas"
+                );
+
+                titulo.textContent = grupo.pregunta;
+
+                cantidad.textContent =
+                    grupo.registros.length === 1
+                        ? "1 respuesta guardada"
+                        : grupo.registros.length
+                            + " respuestas guardadas";
+
+                respuestas.replaceChildren();
+
+                grupo.registros.forEach(function (registro) {
+
+                    const detalle = registro.querySelector(
+                        ".detalle-consulta"
+                    );
+
+                    const tarjeta = document.createElement(
+                        "article"
+                    );
+
+                    tarjeta.className = "respuesta-en-dialogo";
+
+                    tarjeta.appendChild(
+                        detalle.cloneNode(true)
+                    );
+
+                    respuestas.appendChild(tarjeta);
+
+                });
+
+                dialogo.showModal();
+                cerrarDialogo.focus();
+
+            }
+
+
+            // Crear una tarjeta por cada pregunta diferente.
+
+            const tarjetas = [];
+
+            grupos.forEach(function (grupo) {
+
+                const tarjeta = document.createElement(
+                    "button"
+                );
+
+                tarjeta.type = "button";
+                tarjeta.className = "tarjeta-pregunta";
+
+                const titulo = document.createElement(
+                    "span"
+                );
+
+                titulo.className = "tarjeta-pregunta-titulo";
+                titulo.textContent = grupo.pregunta;
+
+                const informacion = document.createElement(
+                    "span"
+                );
+
+                informacion.className = "tarjeta-pregunta-meta";
+
+                const fecha = document.createElement(
+                    "span"
+                );
+
+                fecha.textContent =
+                    grupo.registros[0].dataset.fecha;
+
+                const cantidad = document.createElement(
+                    "span"
+                );
+
+                cantidad.textContent =
+                    grupo.registros.length === 1
+                        ? "Ver respuesta →"
+                        : grupo.registros.length
+                            + " respuestas →";
+
+                informacion.appendChild(fecha);
+                informacion.appendChild(cantidad);
+
+                tarjeta.appendChild(titulo);
+                tarjeta.appendChild(informacion);
+
+                tarjeta.addEventListener(
+                    "click",
+                    function () {
+                        abrirConversacion(grupo);
+                    }
+                );
+
+                listaAgrupada.appendChild(tarjeta);
+
+                tarjetas.push({
+                    elemento: tarjeta,
+                    pregunta: grupo.pregunta
+                        .toLocaleLowerCase("es")
+                });
+
+            });
+
+
+            // Mostrar la nueva interfaz.
+
+            origen.hidden = true;
+            listaAgrupada.hidden = false;
+            buscarHistorial.hidden = false;
+            etiquetaBuscador.hidden = false;
+
+
+            // Buscar preguntas anteriores.
+
+            buscarHistorial.addEventListener(
+                "input",
+                function () {
+
+                    const busqueda = buscarHistorial.value
+                        .trim()
+                        .toLocaleLowerCase("es");
+
+                    tarjetas.forEach(function (tarjeta) {
+
+                        tarjeta.elemento.hidden =
+                            !tarjeta.pregunta.includes(busqueda);
+
+                    });
+
+                }
+            );
+
+
+            // Cerrar la ventana.
+            // La tecla Escape también funciona
+            // gracias al elemento dialog.
+
+            cerrarDialogo.addEventListener(
+                "click",
+                function () {
+                    dialogo.close();
+                }
+            );
+
+        }
+
+    </script>
+
+</body>
+
+</html>

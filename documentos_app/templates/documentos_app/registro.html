@@ -1,0 +1,208 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Crear cuenta | RUBRILIA</title>
+
+    <link rel="stylesheet"
+          href="{% static 'documentos_app/acceso.css' %}">
+</head>
+
+<body>
+
+    <main class="pagina-acceso">
+
+        <div class="contenedor-acceso">
+
+            <!-- IDENTIDAD -->
+
+            <section class="panel-marca">
+
+                <div class="marca-superior">
+
+                    <a class="logo-rubrilia"
+                       href="{% url 'login' %}"
+                       aria-label="RUBRILIA">
+
+                        <span>RUBRIL</span><span class="logo-ia">IA</span>
+
+                    </a>
+
+                    <p>INTELIGENCIA DOCUMENTAL</p>
+
+                </div>
+
+
+                <div class="mensaje-marca">
+
+                    <span class="detalle-marca">
+                        TU NUEVA BIBLIOTECA INTELIGENTE
+                    </span>
+
+                    <h1>
+                        Todo lo que necesitás
+                        saber, dentro de
+                        tus documentos.
+                    </h1>
+
+                    <p>
+                        Organizá tus archivos PDF, realizá consultas
+                        y encontrá respuestas con inteligencia
+                        artificial.
+                    </p>
+
+                </div>
+
+
+                <p class="marca-inferior">
+                    RUBRILIA · 2026
+                </p>
+
+            </section>
+
+
+            <!-- REGISTRO -->
+
+            <section class="panel-acceso"
+                     aria-labelledby="titulo-registro">
+
+                <div class="encabezado-formulario">
+
+                    <span class="etiqueta-formulario">
+                        EMPEZÁ CON RUBRILIA
+                    </span>
+
+                    <h2 id="titulo-registro">
+                        Crear una cuenta
+                    </h2>
+
+                    <p>
+                        Completá tus datos para comenzar
+                        a trabajar con tus documentos.
+                    </p>
+
+                </div>
+
+
+                <form method="POST"
+                      class="formulario-acceso">
+
+                    {% csrf_token %}
+
+
+                    {% if formulario.non_field_errors %}
+
+                        <div class="mensaje-error"
+                             role="alert">
+                            {{ formulario.non_field_errors }}
+                        </div>
+
+                    {% endif %}
+
+
+                    <!-- USUARIO -->
+
+                    <div class="grupo-campo">
+
+                        <label for="{{ formulario.username.id_for_label }}">
+                            Nombre de usuario
+                        </label>
+
+                        {{ formulario.username }}
+
+                        {{ formulario.username.errors }}
+
+                        {% if formulario.username.help_text %}
+
+                            <div class="ayuda-campo">
+                                {{ formulario.username.help_text }}
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- CONTRASEÑA -->
+
+                    <div class="grupo-campo">
+
+                        <label for="{{ formulario.password1.id_for_label }}">
+                            Contraseña
+                        </label>
+
+                        {{ formulario.password1 }}
+
+                        {{ formulario.password1.errors }}
+
+                        {% if formulario.password1.help_text %}
+
+                            <div class="ayuda-campo">
+                                {{ formulario.password1.help_text }}
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- CONFIRMACIÓN -->
+
+                    <div class="grupo-campo">
+
+                        <label for="{{ formulario.password2.id_for_label }}">
+                            Confirmar contraseña
+                        </label>
+
+                        {{ formulario.password2 }}
+
+                        {{ formulario.password2.errors }}
+
+                        {% if formulario.password2.help_text %}
+
+                            <div class="ayuda-campo">
+                                {{ formulario.password2.help_text }}
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <button type="submit"
+                            class="boton-acceso">
+                        Crear mi cuenta
+                    </button>
+
+                </form>
+
+
+                <div class="pie-formulario">
+
+                    <p>
+                        ¿Ya tenés una cuenta?
+
+                        <a href="{% url 'login' %}">
+                            Iniciar sesión
+                        </a>
+                    </p>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</body>
+
+</html>

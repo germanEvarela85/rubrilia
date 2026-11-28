@@ -1,0 +1,201 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Iniciar sesión | RUBRILIA</title>
+
+    <link rel="stylesheet"
+          href="{% static 'documentos_app/acceso.css' %}">
+</head>
+
+<body>
+
+    <main class="pagina-acceso">
+
+        <div class="contenedor-acceso">
+
+            <!-- IDENTIDAD DE RUBRILIA -->
+
+            <section class="panel-marca">
+
+                <div class="marca-superior">
+
+                    <a class="logo-rubrilia"
+                       href="{% url 'documentos_app:inicio' %}"
+                       aria-label="RUBRILIA">
+
+                        <span>RUBRIL</span><span class="logo-ia">IA</span>
+
+                    </a>
+
+                    <p>INTELIGENCIA DOCUMENTAL</p>
+
+                </div>
+
+                <div class="mensaje-marca">
+
+                    <span class="detalle-marca">
+                        DOCUMENTOS + INTELIGENCIA ARTIFICIAL
+                    </span>
+
+                    <h1>
+                        Tus documentos
+                        tienen respuestas.
+                    </h1>
+
+                    <p>
+                        Encontrá información, consultá archivos PDF
+                        y obtené respuestas basadas en tus documentos.
+                    </p>
+
+                </div>
+
+                <p class="marca-inferior">
+                    RUBRILIA · 2026
+                </p>
+
+            </section>
+
+
+            <!-- INICIO DE SESIÓN -->
+
+            <section class="panel-acceso"
+                     aria-labelledby="titulo-acceso">
+
+                <div class="encabezado-formulario">
+
+                    <span class="etiqueta-formulario">
+                        ACCESO A TU CUENTA
+                    </span>
+
+                    <h2 id="titulo-acceso">
+                        Bienvenido
+                    </h2>
+
+                    <p>
+                        Ingresá para acceder a tu biblioteca
+                        y continuar trabajando con tus PDF.
+                    </p>
+
+                </div>
+
+
+                {% if form.errors %}
+
+                    <div class="mensaje-error"
+                         role="alert">
+                        Usuario o contraseña incorrectos.
+                        Intentá nuevamente.
+                    </div>
+
+                {% endif %}
+
+
+                {% if next %}
+
+                    <div class="mensaje-informativo">
+                        Iniciá sesión para continuar.
+                    </div>
+
+                {% endif %}
+
+
+                {% if messages %}
+
+                    {% for message in messages %}
+
+                        <div class="mensaje-informativo"
+                             role="status">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+
+                <form method="POST"
+                      class="formulario-acceso">
+
+                    {% csrf_token %}
+
+                    <div class="grupo-campo">
+
+                        <label for="{{ form.username.id_for_label }}">
+                            Nombre de usuario
+                        </label>
+
+                        {{ form.username }}
+
+                        {{ form.username.errors }}
+
+                    </div>
+
+
+                    <div class="grupo-campo">
+
+                        <label for="{{ form.password.id_for_label }}">
+                            Contraseña
+                        </label>
+
+                        {{ form.password }}
+
+                        {{ form.password.errors }}
+
+                    </div>
+
+
+                    <input
+                        type="hidden"
+                        name="next"
+                        value="{{ next }}"
+                    >
+
+
+                    <button type="submit"
+                            class="boton-acceso">
+                        Iniciar sesión
+                    </button>
+
+                </form>
+
+
+                <div class="pie-formulario">
+
+                    {% url 'documentos_app:registro' as enlace_registro %}
+
+                    {% if not enlace_registro %}
+                        {% url 'documentos_app:registro_usuario' as enlace_registro %}
+                    {% endif %}
+
+                    {% if enlace_registro %}
+
+                        <p>
+                            ¿Todavía no tenés una cuenta?
+
+                            <a href="{{ enlace_registro }}">
+                                Crear una cuenta
+                            </a>
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</body>
+
+</html>

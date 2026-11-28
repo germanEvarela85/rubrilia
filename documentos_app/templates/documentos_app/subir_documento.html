@@ -1,0 +1,168 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Subir PDF | RUBRILIA</title>
+
+    <link rel="stylesheet"
+          href="{% static 'documentos_app/formularios.css' %}">
+</head>
+
+<body>
+
+    <header class="encabezado-principal">
+        <div class="encabezado-contenido">
+
+            <div class="identidad">
+                <a href="{% url 'documentos_app:inicio' %}"
+                   class="marca"
+                   aria-label="RUBRILIA - Inicio">
+                    <span>RUBRIL</span><span class="marca-ia">IA</span>
+                </a>
+
+                <p>INTELIGENCIA DOCUMENTAL</p>
+            </div>
+
+            <a href="{% url 'documentos_app:inicio' %}"
+               class="enlace-cabecera">
+                Mi biblioteca
+            </a>
+
+        </div>
+    </header>
+
+
+    <main class="pagina-formulario">
+
+        <nav class="navegacion">
+            <a href="{% url 'documentos_app:inicio' %}">
+                ← Volver a mis documentos
+            </a>
+        </nav>
+
+
+        <div class="presentacion-formulario">
+
+            <span class="etiqueta-seccion">
+                BIBLIOTECA DOCUMENTAL
+            </span>
+
+            <h1>Subir un documento PDF</h1>
+
+            <p>
+                Incorporá un archivo a tu biblioteca para
+                poder analizarlo y consultarlo con RUBRILIA.
+            </p>
+
+        </div>
+
+
+        <section class="panel-formulario"
+                 aria-labelledby="titulo-carga">
+
+            <div class="panel-encabezado">
+
+                <div class="icono-panel" aria-hidden="true">
+                    PDF
+                </div>
+
+                <div>
+                    <h2 id="titulo-carga">
+                        Nuevo documento
+                    </h2>
+
+                    <p>
+                        Completá los datos y seleccioná
+                        el archivo que querés subir.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <form method="POST"
+                  enctype="multipart/form-data"
+                  id="formulario-subida">
+
+                {% csrf_token %}
+
+                {{ formulario.as_p }}
+
+                <div class="acciones-formulario">
+
+                    <button type="submit"
+                            class="boton-principal"
+                            id="boton-subir">
+                        Subir documento
+                    </button>
+
+                    <a href="{% url 'documentos_app:inicio' %}"
+                       class="boton-secundario">
+                        Cancelar
+                    </a>
+
+                </div>
+
+            </form>
+
+
+            <p id="mensaje-subida"
+               class="mensaje-espera"
+               role="status"
+               aria-live="polite"
+               hidden>
+                Enviando documento...
+            </p>
+
+        </section>
+
+
+        <div class="nota-informativa">
+            <strong>Importante:</strong>
+            se admiten archivos PDF de hasta 10 MB.
+            Después de subirlos, podrás procesarlos
+            para realizar consultas con inteligencia artificial.
+        </div>
+
+    </main>
+
+
+    <footer class="pie-pagina">
+        <p>RUBRILIA · Inteligencia documental · 2026</p>
+    </footer>
+
+
+    <script>
+        const formulario = document.getElementById(
+            "formulario-subida"
+        );
+
+        formulario.addEventListener("submit", function () {
+
+            if (!formulario.checkValidity()) {
+                return;
+            }
+
+            const boton = document.getElementById(
+                "boton-subir"
+            );
+
+            const mensaje = document.getElementById(
+                "mensaje-subida"
+            );
+
+            boton.disabled = true;
+            boton.textContent = "Subiendo...";
+            mensaje.hidden = false;
+
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,258 @@
+
+/* ============================================
+   RUBRILIA
+   Consultas multidocumento
+   ============================================ */
+
+
+/* SELECTOR DE DOCUMENTOS */
+
+.selector-documentos {
+    min-width: 0;
+
+    margin: 0 0 26px;
+    padding: 0;
+
+    border: none;
+}
+
+.selector-documentos legend {
+    margin-bottom: 10px;
+    padding: 0;
+
+    color: #511727;
+    font-size: 14px;
+    font-weight: 750;
+}
+
+.selector-documentos > p {
+    margin: 0 0 15px;
+
+    color: #807178;
+    font-size: 12px;
+}
+
+
+/* TARJETAS SELECCIONABLES */
+
+.opcion-documento {
+    margin-bottom: 11px;
+}
+
+.opcion-documento label {
+    display: flex;
+    align-items: center;
+
+    gap: 14px;
+
+    padding: 16px;
+
+    background: #FFFFFF;
+    border: 1px solid #E5D9DD;
+    border-radius: 11px;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.opcion-documento label:hover {
+    background: #FCF6F8;
+    border-color: #C896A7;
+}
+
+.opcion-documento label:has(input:checked) {
+    background: #FFF0F3;
+    border-color: #B6415C;
+
+    box-shadow:
+        inset 3px 0 0 #A72C49;
+}
+
+.opcion-documento label:focus-within {
+    outline: 2px solid #C52D49;
+    outline-offset: 2px;
+}
+
+
+/* CHECKBOX */
+
+.opcion-documento input[type="checkbox"] {
+    flex-shrink: 0;
+
+    width: 19px;
+    height: 19px;
+
+    margin: 0;
+
+    accent-color: #862840;
+
+    cursor: pointer;
+}
+
+
+/* INFORMACIÓN DEL PDF */
+
+.opcion-documento label span {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+
+    min-width: 0;
+}
+
+.opcion-documento strong {
+    color: #30272C;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    overflow-wrap: anywhere;
+}
+
+.opcion-documento small {
+    color: #85747B;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+
+/* ============================================
+   RESPUESTA ACTUAL
+   ============================================ */
+
+.resultado-actual {
+    margin-bottom: 26px;
+    padding: 24px;
+
+    background: #FFFAFB;
+
+    border: 1px solid #E7C9D2;
+    border-left: 4px solid #A72C49;
+    border-radius: 12px;
+}
+
+.resultado-actual h3 {
+    margin: 0 0 15px;
+
+    color: #511727;
+    font-size: 18px;
+}
+
+.resultado-actual > p {
+    margin: 0 0 20px;
+
+    color: #30272C;
+    font-size: 14px;
+    line-height: 1.85;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* FUENTES DE LA RESPUESTA */
+
+.resultado-actual .bloque-fuentes {
+    padding: 18px;
+
+    background: #FFFFFF;
+    border: 1px solid #EADDE1;
+    border-radius: 10px;
+}
+
+.resultado-actual .bloque-fuentes h4 {
+    margin-bottom: 14px;
+    font-size: 13px;
+}
+
+.resultado-actual .bloque-fuentes li {
+    margin-bottom: 15px;
+    line-height: 1.7;
+}
+
+.resultado-actual .bloque-fuentes li:last-child {
+    margin-bottom: 0;
+}
+
+.resultado-actual .bloque-fuentes strong {
+    color: #511727;
+    font-weight: 700;
+}
+
+.resultado-actual .bloque-fuentes a {
+    display: inline-block;
+    margin-left: 8px;
+
+    font-size: 12px;
+}
+
+.resultado-actual .bloque-fuentes li p {
+    margin: 7px 0 0;
+
+    color: #73686E;
+    overflow-wrap: anywhere;
+}
+
+
+/* HISTORIAL MULTIDOCUMENTO */
+
+.panel-historial > hr {
+    border: none;
+    border-top: 1px solid #E9DFE2;
+
+    margin: 25px 0;
+}
+
+
+/* DOCUMENTOS EN EL DETALLE DEL HISTORIAL */
+
+.respuesta-en-dialogo .bloque-pregunta {
+    padding: 14px 16px;
+
+    background: #FFFFFF;
+    border: 1px solid #E9DFE2;
+    border-radius: 9px;
+}
+
+.respuesta-en-dialogo .bloque-pregunta h4 {
+    margin-bottom: 9px;
+}
+
+.respuesta-en-dialogo .bloque-pregunta ul {
+    margin: 0;
+    padding-left: 19px;
+}
+
+.respuesta-en-dialogo .bloque-pregunta li {
+    margin-bottom: 7px;
+
+    color: #4E4147;
+    font-size: 13px;
+}
+
+.respuesta-en-dialogo .bloque-pregunta a {
+    margin-left: 6px;
+    font-size: 12px;
+}
+
+
+/* ADAPTACIÓN PARA CELULARES */
+
+@media (max-width: 600px) {
+
+    .opcion-documento label {
+        padding: 14px;
+    }
+
+    .resultado-actual {
+        padding: 17px;
+    }
+
+    .resultado-actual .bloque-fuentes {
+        padding: 14px;
+    }
+
+}
